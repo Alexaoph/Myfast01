@@ -1,0 +1,6 @@
+{
+  "name": "Saarthi AI",
+  "description": "Premium Instagram comment and DM automation SaaS with a visual flow builder, analytics, resource library, and admin control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

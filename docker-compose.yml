@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Saarthi Full-Stack SaaS application
+  saarthi-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: saarthi_app_server
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_URL=postgresql://saarthi_admin:saarthi_secure_pass@postgres:5432/saarthi_db?schema=public
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+    restart: always
+
+  # Supabase/PostgreSQL database system
+  postgres:
+    image: postgres:15-alpine
+    container_name: saarthi_postgres_db
+    environment:
+      - POSTGRES_USER=saarthi_admin
+      - POSTGRES_PASSWORD=saarthi_secure_pass
+      - POSTGRES_DB=saarthi_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  # Caching and BullMQ queue backend
+  redis:
+    image: redis:7-alpine
+    container_name: saarthi_redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+
+  # Reverse Proxy & SSL router
+  nginx:
+    image: nginx:alpine
+    container_name: saarthi_nginx_proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - saarthi-app
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
